@@ -1,0 +1,13 @@
+(footprint "MountingHole_3.2mm_M3"
+  (version 20241229)
+  (generator "kicad_builder")
+  (generator_version "10.0")
+  (layer "F.Cu")
+  (descr "M3 Mounting Hole 3.2mm")
+  (attr through_hole)
+  (property "Reference" "REF**" (at 0 -4.700 0) (layer "F.SilkS") (uuid "9d26994e-6a29-4fa4-9fc9-bb66b983cdd3") (effects (font (size 0.8 0.8) (thickness 0.15))))
+  (property "Value" "VAL**" (at 0 4.700 0) (layer "F.Fab") (uuid "746573fd-0ecb-4a4c-a082-aadc3cdd9ae8") (effects (font (size 0.8 0.8) (thickness 0.15))))
+  (fp_circle (center 0.000 0.000) (end 3.200 0.000) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd") (uuid "47164921-a53e-4c1c-9303-7f4531018868"))
+  (fp_circle (center 0.000 0.000) (end 3.000 0.000) (stroke (width 0.12) (type solid)) (fill none) (layer "F.SilkS") (uuid "bc99a2de-319c-455d-948b-9fbc727bc976"))
+  (pad "1" thru_hole circle (at 0.000 0.000) (size 5.800 5.800) (drill 3.200) (layers "*.Cu" "*.Mask") (uuid "55cb5446-c060-40a2-bd24-6626ef20b82d"))
+)
