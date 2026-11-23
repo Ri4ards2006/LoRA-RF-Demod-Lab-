@@ -1,7 +1,7 @@
 // Tang Nano 9K Hardware Constraints (GW1NR-9C C6/I5)
 
-// Master Clock (27.0 MHz Onboard Crystal)
-IO_LOC "clk_27m" 35;
+// Master Clock (27.0 MHz Onboard Crystal on Tang Nano 9K Pin 52 / GCLKT_2)
+IO_LOC "clk_27m" 52;
 IO_PORT "clk_27m" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
 
 // Active-Low User Button Reset (S1)
@@ -32,9 +32,27 @@ IO_PORT "raw_adc_otr" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
 IO_LOC "adc_clk_out" 77; // Clock forwarded to drive ADC sample timing
 IO_PORT "adc_clk_out" IO_TYPE=LVCMOS33 DRIVE=8;
 
-// Telemetry High-Speed UART TX (Connected to onboard BL702 USB Bridge)
+// Telemetry High-Speed UART TX (Connected to onboard BL702 USB Bridge / Heltec RX)
 IO_LOC "uart_tx" 17;
 IO_PORT "uart_tx" IO_TYPE=LVCMOS33 DRIVE=8;
+
+// Parallel Decoded Symbol & Valid Strobe Debug Header (Bank 3 GPIO)
+IO_LOC "sym_out[0]" 25;
+IO_LOC "sym_out[1]" 26;
+IO_LOC "sym_out[2]" 27;
+IO_LOC "sym_out[3]" 28;
+IO_LOC "sym_out[4]" 29;
+IO_LOC "sym_out[5]" 30;
+IO_LOC "sym_out[6]" 31;
+IO_LOC "sym_valid"  32;
+IO_PORT "sym_out[0]" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "sym_out[1]" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "sym_out[2]" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "sym_out[3]" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "sym_out[4]" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "sym_out[5]" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "sym_out[6]" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "sym_valid"  IO_TYPE=LVCMOS33 DRIVE=8;
 
 // Diagnostic Status LEDs
 IO_LOC "led[0]" 10;

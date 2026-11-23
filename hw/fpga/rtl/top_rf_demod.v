@@ -15,7 +15,9 @@
 `default_nettype none
 
 module top_rf_demod #(
-    parameter [15:0] NCO_PHASE_INC = 16'h1800 // 3.0 MHz IF @ 32.0 MSPS ((3/32)*65536 = 6144)
+    parameter [15:0]  NCO_PHASE_INC = 16'h1800,   // 3.0 MHz IF @ 32.0 MSPS ((3/32)*65536 = 6144)
+    parameter integer UART_CLK_FREQ = 27_000_000, // 27 MHz Tang Nano 9K crystal (9 clks/bit @ 3 Mbaud)
+    parameter integer UART_BAUD     = 3_000_000   // 3 Mbaud high-speed telemetry egress
 )(
     input  wire       clk_27m,        // Master sample & DSP clock
     input  wire       rst_n,          // Active-low user pushbutton reset (S1)
@@ -32,8 +34,20 @@ module top_rf_demod #(
     output wire [5:0] led             // Onboard diagnostic LEDs
 );
 
-    // Forward clock directly to ADC
+    // Forward clock to ADC via Gowin ODDR primitive in synthesis so clk_27m stays
+    // exclusively on the dedicated low-skew GCLK global clock network (0 hold violations).
+`ifdef SYNTHESIS
+    ODDR u_adc_clk_oddr (
+        .Q0  (adc_clk_out),
+        .Q1  (),
+        .D0  (1'b1),
+        .D1  (1'b0),
+        .TX  (1'b0),
+        .CLK (clk_27m)
+    );
+`else
     assign adc_clk_out = clk_27m;
+`endif
 
     // ------------------------------------------------------------------------
     // 1. ADC Capture Ingress
@@ -189,7 +203,23 @@ module top_rf_demod #(
     // Display decoded symbol bits [5:0] on LEDs, or heartbeat on bit 0 when idle
     assign led[5:0] = (r_latched_sym[5:0] != 6'd0) ? r_latched_sym[5:0] : {5'b00000, hb_cnt[23]};
 
-    assign uart_tx = 1'b1; // Idle high
+    // ------------------------------------------------------------------------
+    // 7. High-Speed 3 Mbaud UART Telemetry Egress (Pin 17 -> Heltec ESP32-S3)
+    //    Serializes each decoded symbol as [0xAA, 0x55, {0, sym[6:0]}, XOR_CHK]
+    // ------------------------------------------------------------------------
+    wire uart_busy;
+
+    uart_symbol_framer #(
+        .CLK_FREQ  (UART_CLK_FREQ),
+        .BAUD_RATE (UART_BAUD)
+    ) u_uart_telemetry (
+        .clk       (clk_27m),
+        .rst_n     (rst_n),
+        .sym_valid (symbol_valid),
+        .sym_data  (decoded_symbol),
+        .busy      (uart_busy),
+        .uart_tx   (uart_tx)
+    );
 
 endmodule
 `default_nettype wire
