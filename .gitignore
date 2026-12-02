@@ -56,3 +56,6 @@ hw/fpga/build/
 # Python Cache
 __pycache__/
 *.pyclora-golden-rs/target/
+
+# Rust target artifacts
+lora-golden-rs/target/
