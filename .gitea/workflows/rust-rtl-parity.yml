@@ -1,0 +1,12 @@
+name: Gitea Rust & RTL Parity CI
+
+on:
+  push:
+    branches: [feat/rust-port, main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd lora-golden-rs && cargo test

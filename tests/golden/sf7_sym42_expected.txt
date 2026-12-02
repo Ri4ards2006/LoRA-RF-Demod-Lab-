@@ -1,0 +1,6 @@
+sf=7
+symbol=42
+decoded_symbol=42
+peak_power=680282576
+in_crc32=0x3449abe0
+dechirp_crc32=0x38c2aef5

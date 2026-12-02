@@ -55,4 +55,4 @@ hw/fpga/build/
 
 # Python Cache
 __pycache__/
-*.pyc
+*.pyclora-golden-rs/target/

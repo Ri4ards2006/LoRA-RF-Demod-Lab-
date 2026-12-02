@@ -1,0 +1,11 @@
+[package]
+name = "lora-golden-rs"
+version = "0.1.0"
+edition = "2021"
+description = "Bit-exact Q1.7/Q1.15 fixed-point LoRa CSS Golden Model (SF7-SF12) & RTL parity test vector generator"
+license = "MIT"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
