@@ -44,15 +44,19 @@ fn load_lut256(path: &Path) -> io::Result<[i8; 256]> {
         if idx >= 256 {
             break;
         }
-        let val = u8::from_str_radix(s, 16)
-            .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+        let val =
+            u8::from_str_radix(s, 16).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
         lut[idx] = val as i8;
         idx += 1;
     }
     if idx != 256 {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
-            format!("expected 256 LUT entries in {}, got {}", path.display(), idx),
+            format!(
+                "expected 256 LUT entries in {}, got {}",
+                path.display(),
+                idx
+            ),
         ));
     }
     Ok(lut)
@@ -130,8 +134,15 @@ impl RtlDechirp {
 /// - Integrates 16 samples/chip into 20-bit signed accumulator -> `>>> 4` -> `i16`
 /// - 128-bin DFT with Q1.7 twiddles (`tw_phase = (2 * k * c) & 0xFF`) -> `>>> 12` -> `i16`
 /// - Power `re^2 + im^2` (`u32`) and strict `>` ArgMax.
-pub fn rtl_symbol_peak_detector_sf7(dechirped: &[(i16, i16)], lut: &Q1_7Lut) -> (u8, u32, [i16; 128], [i16; 128]) {
-    assert_eq!(dechirped.len(), 2048, "SF7 RTL expects exactly 2048 dechirped samples");
+pub fn rtl_symbol_peak_detector_sf7(
+    dechirped: &[(i16, i16)],
+    lut: &Q1_7Lut,
+) -> (u8, u32, [i16; 128], [i16; 128]) {
+    assert_eq!(
+        dechirped.len(),
+        2048,
+        "SF7 RTL expects exactly 2048 dechirped samples"
+    );
 
     let mut z_re = [0i16; 128];
     let mut z_im = [0i16; 128];
@@ -185,7 +196,13 @@ pub fn rtl_symbol_peak_detector_sf7(dechirped: &[(i16, i16)], lut: &Q1_7Lut) -> 
 
 /// Synthesizes a clean Q1.15 baseband LoRa upchirp for any SF7..SF12 symbol at 16x oversampling
 /// (for SF7: 2048 samples matching `lora_dechirp.v` exactly).
-pub fn synthesize_baseband_chirp(sf: u8, symbol: u16, osr: usize, amplitude: i16, lut: &Q1_7Lut) -> Vec<(i16, i16)> {
+pub fn synthesize_baseband_chirp(
+    sf: u8,
+    symbol: u16,
+    osr: usize,
+    amplitude: i16,
+    lut: &Q1_7Lut,
+) -> Vec<(i16, i16)> {
     assert!((7..=12).contains(&sf), "SF must be 7..=12");
     let n_chips = 1usize << sf;
     let n_samples = n_chips * osr;

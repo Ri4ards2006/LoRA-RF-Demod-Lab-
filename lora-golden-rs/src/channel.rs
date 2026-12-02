@@ -13,7 +13,11 @@ struct XorShift64(u64);
 
 impl XorShift64 {
     fn new(seed: u64) -> Self {
-        Self(if seed == 0 { 0x9E37_79B9_7F4A_7C15 } else { seed })
+        Self(if seed == 0 {
+            0x9E37_79B9_7F4A_7C15
+        } else {
+            seed
+        })
     }
 
     fn next_u64(&mut self) -> u64 {
@@ -102,16 +106,14 @@ fn erfc_approx(x: f64) -> f64 {
     let z = x.abs();
     let t = 1.0 / (1.0 + 0.5 * z);
     let ans = t
-        * (-z * z
-            - 1.26551223
+        * (-z * z - 1.26551223
             + t * (1.00002368
                 + t * (0.37409196
                     + t * (0.09678418
                         + t * (-0.18628806
                             + t * (0.27886807
                                 + t * (-1.13520398
-                                    + t * (1.48851587
-                                        + t * (-0.82215223 + t * 0.17087277)))))))))
+                                    + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))))
             .exp();
     if x >= 0.0 {
         ans.clamp(0.0, 1.0)
@@ -127,7 +129,12 @@ mod tests {
     #[test]
     fn channel_deterministic_and_preserves_length() {
         let iq = vec![(4000i16, -2000i16); 64];
-        let cfg = ChannelConfig { snr_db: 0.0, cfo_bins: 0.25, sto_samples: 1, seed: 42 };
+        let cfg = ChannelConfig {
+            snr_db: 0.0,
+            cfo_bins: 0.25,
+            sto_samples: 1,
+            seed: 42,
+        };
         let a = apply_channel(&iq, 1, &cfg);
         let b = apply_channel(&iq, 1, &cfg);
         assert_eq!(a, b);

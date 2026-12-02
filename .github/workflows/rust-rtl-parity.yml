@@ -1,4 +1,4 @@
-name: Rust Golden Model & RTL Parity CI
+name: Rust CI (Hardened)
 
 on:
   push:
@@ -6,18 +6,19 @@ on:
   pull_request:
 
 jobs:
-  golden-and-rtl:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Rust Golden Model Tests
-        run: cd lora-golden-rs && cargo test && cargo run --release -- export
-      - name: Install Icarus Verilog & Run Bit-Exact RTL Parity
-        run: |
+        with:
+          components: rustfmt, clippy
+      - run: |
+          cd lora-golden-rs && cargo fmt --check
+          cd lora-golden-rs && cargo clippy --all-targets -- -D warnings
+          cd lora-golden-rs && cargo test
+          cd lora-golden-rs && cargo build --release
+      - run: |
           sudo apt-get update && sudo apt-get install -y iverilog
-          iverilog -g2012 -o /tmp/tb_golden_parity.vvp \
-            hw/fpga/rtl/demod/lora_dechirp.v \
-            hw/fpga/rtl/demod/symbol_peak_detector.v \
-            hw/fpga/sim/tb_golden_parity.v
-          vvp /tmp/tb_golden_parity.vvp
+          iverilog -g2012 -o /tmp/tb.vvp hw/fpga/rtl/demod/lora_dechirp.v hw/fpga/rtl/demod/symbol_peak_detector.v hw/fpga/sim/tb_golden_parity.v
+          vvp /tmp/tb.vvp

@@ -15,7 +15,8 @@ fn main() {
 
     let cos_path = Path::new("../hw/fpga/rtl/dsp/cos_lut256.mem");
     let sin_path = Path::new("../hw/fpga/rtl/dsp/sin_lut256.mem");
-    let lut = Q1_7Lut::from_mem_files(cos_path, sin_path).unwrap_or_else(|_| Q1_7Lut::synthesized());
+    let lut =
+        Q1_7Lut::from_mem_files(cos_path, sin_path).unwrap_or_else(|_| Q1_7Lut::synthesized());
 
     match mode {
         "export" => {
@@ -27,7 +28,11 @@ fn main() {
             assert_eq!(dec_sym as u16, sym);
 
             write_iq_mem(Path::new("../tests/golden/sf7_sym42_iq_in.mem"), &iq_in).unwrap();
-            write_iq_mem(Path::new("../tests/golden/sf7_sym42_dechirp_golden.mem"), &dechirped).unwrap();
+            write_iq_mem(
+                Path::new("../tests/golden/sf7_sym42_dechirp_golden.mem"),
+                &dechirped,
+            )
+            .unwrap();
             let in_crc = crc32_iq(&iq_in);
             let dec_crc = crc32_iq(&dechirped);
             let summary = format!(
@@ -51,7 +56,11 @@ fn main() {
             let (dec_sym, peak_pwr, _, _) = rtl_symbol_peak_detector_sf7(&dechirped, &lut);
 
             write_iq_mem(Path::new("../tests/golden/sf7_noisy_iq_in.mem"), &noisy).unwrap();
-            write_iq_mem(Path::new("../tests/golden/sf7_noisy_dechirp_golden.mem"), &dechirped).unwrap();
+            write_iq_mem(
+                Path::new("../tests/golden/sf7_noisy_dechirp_golden.mem"),
+                &dechirped,
+            )
+            .unwrap();
             let dec_crc = crc32_iq(&dechirped);
             println!(
                 "NOISY_EXPORT snr_db=-5.0 cfo=0.2 sto=2 decoded_symbol={dec_sym} peak_power={peak_pwr} dechirp_crc32=0x{dec_crc:08x}"
@@ -59,8 +68,12 @@ fn main() {
         }
         "ser-eval" => {
             fs::create_dir_all("../tests/eval").unwrap();
-            let mut csv = String::from("sf,snr_db,cfo_bins,sto_samples,trials,errors,ser_measured,ser_theory\n");
-            let snrs = [-22.0, -20.0, -18.0, -16.0, -14.0, -12.0, -10.0, -8.0, -6.0, -4.0, -2.0, 0.0];
+            let mut csv = String::from(
+                "sf,snr_db,cfo_bins,sto_samples,trials,errors,ser_measured,ser_theory\n",
+            );
+            let snrs = [
+                -22.0, -20.0, -18.0, -16.0, -14.0, -12.0, -10.0, -8.0, -6.0, -4.0, -2.0, 0.0,
+            ];
 
             for sf in 7u8..=12u8 {
                 let (osr, trials): (usize, usize) = match sf {
@@ -94,7 +107,9 @@ fn main() {
                     }
                     let ser_m = (errors as f64) / (trials as f64);
                     let ser_th = theoretical_lora_ser(sf, snr_db);
-                    csv.push_str(&format!("{sf},{snr_db:.1},0.0,0,{trials},{errors},{ser_m:.6},{ser_th:.6}\n"));
+                    csv.push_str(&format!(
+                        "{sf},{snr_db:.1},0.0,0,{trials},{errors},{ser_m:.6},{ser_th:.6}\n"
+                    ));
                 }
             }
             // Extra CFO & STO impairment sweep at SF7, SNR = -4 dB
@@ -104,7 +119,12 @@ fn main() {
                 for t in 0..trials {
                     let sym = ((t * 19 + 5) % 128) as u16;
                     let clean = synthesize_baseband_chirp(7, sym, 16, 4000, &lut);
-                    let cfg = ChannelConfig { snr_db: -4.0, cfo_bins: cfo, sto_samples: sto, seed: 9900 + t as u64 };
+                    let cfg = ChannelConfig {
+                        snr_db: -4.0,
+                        cfo_bins: cfo,
+                        sto_samples: sto,
+                        seed: 9900 + t as u64,
+                    };
                     let rx = apply_channel(&clean, 16, &cfg);
                     let (dec, _) = demodulate_css_fixed(7, 16, &rx, &lut);
                     if dec != sym {
@@ -113,10 +133,15 @@ fn main() {
                 }
                 let ser_m = (errors as f64) / (trials as f64);
                 let ser_th = theoretical_lora_ser(7, -4.0);
-                csv.push_str(&format!("7,-4.0,{cfo:.2},{sto},{trials},{errors},{ser_m:.6},{ser_th:.6}\n"));
+                csv.push_str(&format!(
+                    "7,-4.0,{cfo:.2},{sto},{trials},{errors},{ser_m:.6},{ser_th:.6}\n"
+                ));
             }
             fs::write("../tests/eval/lora_ser_vs_snr.csv", &csv).unwrap();
-            println!("Wrote ../tests/eval/lora_ser_vs_snr.csv ({} lines)", csv.lines().count());
+            println!(
+                "Wrote ../tests/eval/lora_ser_vs_snr.csv ({} lines)",
+                csv.lines().count()
+            );
         }
         "bench" => {
             let iq_in = synthesize_baseband_chirp(7, 42, 16, 8000, &lut);
